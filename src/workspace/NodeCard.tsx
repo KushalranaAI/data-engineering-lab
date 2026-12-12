@@ -5,7 +5,7 @@ import { useWorkspace } from "../state/workspace";
 import { KindIcon } from "../ui/icons";
 import { useSim, utilColor } from "./sim";
 
-const SOURCES = ["oltp", "events"];
+const SOURCES = ["oltp", "events", "airflow"];
 /** streaming components are sized for the busiest moment, not the daily average */
 const PEAK = ["oltp", "events", "cdc", "kafka", "flink", "redis"];
 
@@ -31,7 +31,7 @@ function NodeCardImpl({ id, selected }: NodeProps) {
       </div>
       <div className="node-load">
         <span>
-          {n.kind === "bi" ? <b>{r ? fmtAge(r.lagSec) : "-"}</b> : <b>{fmtNum(r?.load ?? 0)}</b>} <span className="muted">{n.kind === "bi" ? "old" : PEAK.includes(n.kind) ? "rows/s at peak" : "rows/s"}</span>
+          {n.kind === "airflow" ? <span className="muted">{r?.note}</span> : n.kind === "bi" ? <><b>{r ? fmtAge(r.lagSec) : "-"}</b> <span className="muted">old</span></> : <><b>{fmtNum(r?.load ?? 0)}</b> <span className="muted">{PEAK.includes(n.kind) ? "rows/s at peak" : "rows/s"}</span></>}
         </span>
         {util > 0 && <b className="util-num" style={{ color: utilColor(util) }}>{Math.round(util * 100)}%</b>}
       </div>

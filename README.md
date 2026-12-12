@@ -13,7 +13,11 @@ no cloud bill.
   of each, what it is called on Google Cloud, AWS and Azure, how it is priced, and a real company's write-up.
 - **Set the workload**: database changes per day, events per second, peak, row size, deletes, queries per day.
 - **Read the consequences**: freshness at the dashboard, storage, and the monthly bill per cloud.
-- **Break it**: retry a task, send four times the traffic, make one key hot, stall the CDC connector.
+- **Break it**: retry a task, send four times the traffic, make one key hot, stall the CDC connector, deliver a
+  half-empty load, rename a source column, or ask for a customer's data to be deleted.
+- **Take a challenge**: a requirement and a budget, with targets the simulator checks as you build.
+- **Look a tool up**: the tool library explains 34 tools (Cassandra, Hadoop, Snowflake, Iceberg and more) by best
+  use, limit and nearest alternative.
 - **Get a review**: built-in advice gives the why, a fix (often one click) and its trade-off. Add your own AI key
   (stored encrypted in your browser) for a written review and a chat that sees your design.
 
@@ -28,6 +32,13 @@ no cloud bill.
 | Both speeds from one log | Streaming only where it earns its cost |
 | Polling misses deletes | Shopify's move from polling to log-based CDC |
 | The million-dollar query | Table layout is the cost model on a scan-priced warehouse |
+| A stalled connector fills the source disk | Robinhood: what log-based CDC couples you to |
+| 15,841 cases missing from the daily count | Public Health England: a silent partial load, and the check that catches it |
+| A file that doubled in size | Cloudflare: generated data is untrusted until checked |
+| An archive that could not delete | Deutsche Wohnen: deletion is a design requirement |
+
+Plus four challenges: the morning revenue report, a rider map that survives festival night, deleted means deleted,
+and cut the bill.
 
 ## Run it
 
@@ -46,9 +57,9 @@ every rule. Case-study sources and their caveats are in [docs/RESEARCH.md](docs/
 
 ## Roadmap
 
-1. **Sandbox core** (this release): 11 components, 7 scenarios, 4 incidents, 3 clouds, AI review.
-2. More components (table formats, orchestrator, quality gates, schema registry), more incidents and case studies,
-   and design labs with targets.
+1. **Sandbox core** (done): the canvas, the pipeline engine, component cards, 3 clouds, AI review.
+2. **Reliability and governance** (done): quality gate, orchestrator, lakehouse table format, schema registry,
+   7 incidents, challenges with targets, 6 case studies, the tool library.
 3. Lessons that follow one food order from the app database to the dashboard, small focused simulators, and a SQL
    practice sandbox.
 

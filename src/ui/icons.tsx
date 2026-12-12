@@ -1,4 +1,4 @@
-import { Database, DatabaseZap, FileClock, LayoutDashboard, Radio, ScrollText, Smartphone, Sparkles, Warehouse, Waves, Zap, type LucideIcon } from "lucide-react";
+import { CalendarClock, Database, DatabaseZap, ShieldCheck, FileClock, LayoutDashboard, Radio, ScrollText, Smartphone, Sparkles, Warehouse, Waves, Zap, type LucideIcon } from "lucide-react";
 import { KINDS, type NodeKind } from "../engine";
 
 /** One consistent icon per component kind. */
@@ -14,6 +14,8 @@ export const KIND_ICON: Record<NodeKind, LucideIcon> = {
   warehouse: Warehouse,
   redis: Zap,
   bi: LayoutDashboard,
+  quality: ShieldCheck,
+  airflow: CalendarClock,
 };
 
 /** A small rounded tile in the component's colour - the visual identity of a kind everywhere in the app. */

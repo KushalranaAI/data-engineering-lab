@@ -18,6 +18,8 @@ export interface Progress {
   scenarios?: Saved[];
   /** which "Try this" steps are ticked, per starting point (by title) */
   tried?: Record<string, number[]>;
+  /** challenge ids whose goals were all met at least once */
+  solved?: string[];
 }
 
 const KEY = "data-engineer:progress:v1";

@@ -1082,3 +1082,26 @@ details.privacy summary { color: var(--text-2); }
 .whatifs .linkish { color: var(--accent-strong); font-size: 0.8rem; }
 .hud .metric { min-width: 70px; padding: 3px 10px; }
 .hud .metrics { flex-basis: 420px; }
+
+/* ---- challenges ---- */
+.goal-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 0.84rem; }
+.goal-list li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.4; }
+.goal-list li svg { flex: none; margin-top: 2px; }
+.goal-list li.ok svg { color: var(--good); }
+.goal-list li.no svg { color: var(--bad); }
+.goal-list small { display: block; color: var(--muted); font-size: 0.76rem; }
+.goal-solved { display: flex; gap: 8px; align-items: center; margin: 4px 0 0; font-size: 0.84rem; color: var(--good); font-weight: 600; }
+.goal-reveal { color: var(--accent-strong); font-size: 0.8rem; }
+
+/* ---- tool library ---- */
+.tools-head { display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
+.tools-head h1 { margin: 0; }
+.tools-question { margin: -6px 0 14px; color: var(--muted); font-size: 0.9rem; }
+.tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.tool { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+.tool h3 { margin: 0; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+.tool p { margin: 0; font-size: 0.86rem; color: var(--text-2); line-height: 1.5; }
+.tool dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; font-size: 0.82rem; line-height: 1.45; }
+.tool dt { color: var(--muted); white-space: nowrap; }
+.tool dd { margin: 0; color: var(--text-2); }
+.tool-canvas { margin-top: auto; font-size: 0.74rem; color: var(--accent-strong); }

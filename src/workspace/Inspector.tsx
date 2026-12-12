@@ -56,6 +56,7 @@ function Settings({ n, set }: { n: SimNode; set: (p: NodeConfig) => void }) {
         <>
           <Slider label="Partitions" value={c.partitions ?? 1} min={1} max={96} set={(partitions) => set({ partitions })} help="Each partition takes about 10k events/s and is read by one consumer at a time. Order holds only within a partition." />
           <Slider label="Retention" value={c.retentionDays ?? 7} min={1} max={90} unit=" days" set={(retentionDays) => set({ retentionDays })} help="How far back a consumer can replay after a bug fix. Longer retention means more broker disk." />
+          <Toggle on={c.schemaRegistry} set={(schemaRegistry) => set({ schemaRegistry })} label="Schema registry" help="Producers register the shape of their events. An incompatible change (a renamed field) is refused before any consumer sees it." />
         </>
       );
     case "flink":
@@ -81,9 +82,20 @@ function Settings({ n, set }: { n: SimNode; set: (p: NodeConfig) => void }) {
           <Choice label="File format" value={c.format ?? "json"} set={(format) => set({ format })} options={[["json", "JSON (text, repeats every key)"], ["csv", "CSV (text, no types)"], ["parquet", "Parquet (columnar, compressed)"]]}
             help="Parquet stores each column together, so files are about 5x smaller and a job reads only the columns it needs." />
           <Toggle on={c.partitioned} set={(partitioned) => set({ partitioned })} label="Partition by date" help="One folder per day. A job for yesterday opens one folder instead of every file ever written." />
+          <Toggle on={c.tableFormat} set={(tableFormat) => set({ tableFormat })} label="Table format (Iceberg)" help="A layer over the files that tracks which files make up each table. Adds transactions, schema checks, time travel and row-level deletes: a lakehouse." />
           <Slider label="Retention" value={c.retentionDays ?? 365} min={7} max={1095} unit=" days" set={(retentionDays) => set({ retentionDays })} help="Raw data kept for reprocessing. Deleting on a schedule also limits how long personal data lives." />
         </>
       );
+    case "quality":
+      return (
+        <>
+          <Toggle on={c.checkUnique} set={(checkUnique) => set({ checkUnique })} label="Keys are unique" help="No two rows share an order id. Catches a retried load that wrote everything twice." />
+          <Toggle on={c.checkVolume} set={(checkVolume) => set({ checkVolume })} label="Volume is normal" help="Today's row count is close to the recent average. Catches a load that delivered a fraction of the data." />
+          <Toggle on={c.checkSchema} set={(checkSchema) => set({ checkSchema })} label="Columns are present" help="Every expected column exists and is filled. Catches a field the source renamed or dropped." />
+        </>
+      );
+    case "airflow":
+      return <p className="hint">Nothing to configure. With it on the canvas, scheduled jobs run as one chain: each starts when the one before it finishes.</p>;
     case "warehouse":
       return <Toggle on={c.partitioned} set={(partitioned) => set({ partitioned })} label="Partition by date" help="A query for one day scans one day. Without it, every query scans all history, and scans are what you pay for." />;
     case "bi":
@@ -138,7 +150,7 @@ export function Inspector() {
       {issues.map((i) => (
         <div key={i.text} className={`advice ${i.severity} open`}>
           <div className="advice-head static"><span className="grow">{i.text}</span></div>
-          {i.action && i.action.nodeId === n.id && <button className="btn small fix-btn" onClick={() => applyAction(i.action!)}>{i.action.label}</button>}
+          {i.action && "nodeId" in i.action && i.action.nodeId === n.id && <button className="btn small fix-btn" onClick={() => applyAction(i.action!)}>{i.action.label}</button>}
         </div>
       ))}
 

@@ -1,10 +1,11 @@
-import { Boxes, Lock, Sparkles } from "lucide-react";
+import { Boxes, Lock, Sparkles, Wrench } from "lucide-react";
 import { HashRouter, NavLink, Route, Routes } from "react-router-dom";
 import { useAi, useAiActive } from "./ai/settings";
 import { ChatWidget } from "./chat/ChatWidget";
 import { AiSettingsPage } from "./pages/AiSettingsPage";
 import { Home } from "./pages/Home";
 import { Sandbox } from "./pages/Sandbox";
+import { ToolsPage } from "./pages/ToolsPage";
 import { useWorkspace } from "./state/workspace";
 import { Credit } from "./ui/Credit";
 import { Logo } from "./ui/icons";
@@ -22,6 +23,9 @@ function Nav() {
       <nav>
         <NavLink to="/sandbox" title="Sandbox">
           <Boxes size={16} /> <span className="nav-label">Sandbox</span>
+        </NavLink>
+        <NavLink to="/tools" title="Tool library">
+          <Wrench size={16} /> <span className="nav-label">Tools</span>
         </NavLink>
       </nav>
       <kr-roadmaps current="dataeng" />
@@ -41,6 +45,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/sandbox" element={<Sandbox />} />
+          <Route path="/tools" element={<ToolsPage />} />
           <Route path="/ai" element={<AiSettingsPage />} />
           <Route path="*" element={<Home />} />
         </Routes>

@@ -1,4 +1,4 @@
-export type NodeKind = "oltp" | "events" | "cdc" | "extract" | "kafka" | "flink" | "spark" | "lake" | "warehouse" | "redis" | "bi";
+export type NodeKind = "oltp" | "events" | "cdc" | "extract" | "kafka" | "flink" | "spark" | "lake" | "warehouse" | "redis" | "bi" | "quality" | "airflow";
 
 export type Cloud = "gcp" | "aws" | "azure";
 
@@ -25,6 +25,14 @@ export interface NodeConfig {
   format?: "json" | "csv" | "parquet";
   /** lake, warehouse: laid out by date, so a query or job reads only the days it needs */
   partitioned?: boolean;
+  /** lake: an open table format (Iceberg) on top of the files: transactions, schema checks, row-level deletes, compaction */
+  tableFormat?: boolean;
+  /** kafka: producers must register their schema; incompatible changes are rejected */
+  schemaRegistry?: boolean;
+  /** quality gate: which checks run before data is published */
+  checkUnique?: boolean;
+  checkVolume?: boolean;
+  checkSchema?: boolean;
   /** bi: the oldest the data may be, in seconds */
   needSec?: number;
 }
@@ -65,7 +73,7 @@ export interface Workload {
 }
 
 /** A thing that goes wrong, applied on top of the steady state. */
-export type Incident = "none" | "retry" | "peak" | "hotKey" | "cdcStall";
+export type Incident = "none" | "retry" | "peak" | "hotKey" | "cdcStall" | "partialLoad" | "schemaChange" | "deleteRequest";
 
 export interface NodeResult {
   /** rows or events per second arriving at the busiest moment */
@@ -88,12 +96,8 @@ export interface EdgeResult {
   dropShare: number;
 }
 
-/** A one-click change the UI can apply. */
-export interface Action {
-  nodeId: string;
-  patch: NodeConfig;
-  label: string;
-}
+/** A one-click change the UI can apply: change one component's settings, or add a component. */
+export type Action = { label: string; nodeId: string; patch: NodeConfig } | { label: string; add: NodeKind };
 
 export interface Issue {
   severity: "bad" | "warn" | "info";
@@ -104,6 +108,8 @@ export interface Issue {
   fix?: string;
   tradeoff?: string;
   action?: Action;
+  /** set on the issue raised where a defect starts, so it can be downgraded when a quality gate stops it */
+  defect?: "dup";
 }
 
 export interface SimResult {
@@ -113,7 +119,7 @@ export interface SimResult {
   rowsPerDay: number;
   storedGb: number;
   monthlyUsd: number;
-  /** rows per day written twice (only non-zero during a retry incident) */
+  /** rows per day written twice that reach a store people read (only non-zero during a retry incident) */
   dupRowsPerDay: number;
   /** deleted rows per day that stay in the analytics copy forever */
   missedDeletesPerDay: number;

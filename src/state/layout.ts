@@ -1,6 +1,6 @@
 import type { Graph, NodeKind } from "../engine";
 
-const RANK: Record<NodeKind, number> = { oltp: 0, events: 0, cdc: 1, extract: 1, kafka: 2, flink: 3, lake: 3, spark: 4, warehouse: 5, redis: 5, bi: 6 };
+const RANK: Record<NodeKind, number> = { oltp: 0, events: 0, cdc: 1, extract: 1, kafka: 2, flink: 3, lake: 3, spark: 4, airflow: 4, quality: 5, warehouse: 6, redis: 6, bi: 7 };
 
 /** Layered left-to-right layout in the order the data flows; empty ranks are skipped. */
 export function autoLayout(g: Graph): Graph {

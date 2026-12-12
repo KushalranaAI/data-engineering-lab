@@ -153,7 +153,7 @@ export const ROADMAPS = Object.freeze([
     tagline: "Data engineering by building the pipeline: wire it, price it, break it, fix it.",
     summary: "Wire an app database, Kafka, Flink, Spark, a lake and a warehouse on a canvas. Push millions of rows through, compare the bill across three clouds, and see each tool's best use, alternatives and trade-offs.",
     ready: "You know basic SQL and what a database is. System Learn is a good warm-up for the canvas.",
-    stats: ["11 components", "7 scenarios", "3 clouds"],
+    stats: ["13 components", "15 scenarios", "34 tools explained"],
     url: "https://kushalranaai.github.io/data-engineering-lab/",
     repo: "https://github.com/KushalranaAI/data-engineering-lab",
     next: ["system", "ai"],

@@ -66,7 +66,7 @@ export interface KindSpec {
   defaults: NodeConfig;
 }
 
-export const KINDS: Record<NodeKind, KindSpec> = {
+export const KINDS = {
   oltp: {
     kind: "oltp", label: "App database (Postgres)", short: "App DB", color: "#3b82f6",
     blurb: "The row-store database behind the app. It saves and fetches single orders in milliseconds while a customer waits (OLTP).",
@@ -136,7 +136,7 @@ export const KINDS: Record<NodeKind, KindSpec> = {
     clouds: { gcp: "Pub/Sub / Managed Service for Apache Kafka", aws: "MSK / Kinesis", azure: "Event Hubs" },
     pricing: "Three brokers running all day, plus disk for the retention window.",
     realWorld: { who: "LinkedIn", what: "Jay Kreps's 2013 essay: a central log turns N×M point-to-point pipelines into N+M. LinkedIn then wrote over 60 billion messages a day.", url: "https://www.linkedin.com/blog/engineering/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying" },
-    defaults: { partitions: 6, retentionDays: 7 },
+    defaults: { partitions: 6, retentionDays: 7, schemaRegistry: false },
   },
   flink: {
     kind: "flink", label: "Stream processor (Flink)", short: "Flink", color: "#e879f9",
@@ -180,7 +180,7 @@ export const KINDS: Record<NodeKind, KindSpec> = {
     clouds: { gcp: "Cloud Storage", aws: "S3", azure: "ADLS Gen2" },
     pricing: "Per GB stored per month. The file format decides how many GB that is.",
     realWorld: { who: "Notion", what: "A 90%-update stream made warehouse ingestion slow and costly; landing it in a Hudi lake on S3 first saved over a million dollars in 2022.", url: "https://www.notion.com/blog/building-and-scaling-notions-data-lake" },
-    defaults: { format: "json", partitioned: false, retentionDays: 365 },
+    defaults: { format: "json", partitioned: false, retentionDays: 365, tableFormat: false },
   },
   warehouse: {
     kind: "warehouse", label: "Warehouse", short: "Warehouse", color: "#f43f5e",
@@ -223,20 +223,54 @@ export const KINDS: Record<NodeKind, KindSpec> = {
     realWorld: { who: "Uber", what: "The same metric read 6.53M in one tool and 6.20M in another because one query used stale filters. uMetric defines each metric once.", url: "https://www.uber.com/blog/umetric/" },
     defaults: { needSec: 108000 },
   },
+} as Record<NodeKind, KindSpec>;
+
+KINDS.quality = {
+  kind: "quality", label: "Quality gate", short: "Quality", color: "#22c55e",
+  blurb: "Checks a batch before anyone sees it: are the keys unique, did the usual number of rows arrive, are the expected columns there? If a check fails, the run stops and the dashboard keeps the last good data.",
+  bestFor: ["Turning silent failures (doubled rows, half a load, a renamed column) into loud ones", "Tables a business decision or a customer depends on", "Stopping bad data before it spreads to every table built on it"],
+  avoidWhen: "The data is exploratory and nobody acts on it yet. Every check is something to maintain, and a strict gate on noisy data stops the pipeline for nothing.",
+  alternatives: [
+    { name: "dbt tests", tradeoff: "unique, not_null, accepted_values and relationships in a few lines of YAML, but only on tables dbt builds in the warehouse." },
+    { name: "Great Expectations / Soda", tradeoff: "Checks as code on any engine, including Spark and files, for more setup." },
+    { name: "Observability (Monte Carlo, elementary)", tradeoff: "Learns normal volumes and distributions and alerts on anomalies without hand-written rules; it tells you after the fact, it does not block the load." },
+  ],
+  clouds: { gcp: "Dataplex data quality / dbt tests", aws: "Glue Data Quality / Deequ", azure: "Purview data quality / dbt tests" },
+  pricing: "A few queries per run. The cost that matters is the incident it prevents.",
+  realWorld: { who: "Cloudflare", what: "On 18 November 2025 a metadata query began returning duplicate rows, a generated feature file doubled in size, and the proxy that loaded it failed. Nothing checked the file before it was published.", url: "https://blog.cloudflare.com/18-november-2025-outage/" },
+  defaults: { checkUnique: true, checkVolume: true, checkSchema: true },
 };
 
-export const PALETTE: NodeKind[] = ["oltp", "events", "cdc", "extract", "kafka", "flink", "spark", "lake", "warehouse", "redis", "bi"];
+KINDS.airflow = {
+  kind: "airflow", label: "Orchestrator (Airflow)", short: "Airflow", color: "#38bdf8",
+  blurb: "The conductor. It starts the nightly run, makes each job wait for the one before it, retries a failed task, and alerts a person when retries run out. It is not a stage: no data flows through it.",
+  bestFor: ["Jobs that must run in order: extract, then transform, then checks", "Automatic retries and an alert that names the failed task", "Backfills: re-running the same pipeline for past dates"],
+  avoidWhen: "There is one job on a timer. A scheduled query or a cron entry is enough until a second job depends on the first.",
+  alternatives: [
+    { name: "Dagster", tradeoff: "You declare the tables you want and it works out the graph; easier to test locally, smaller ecosystem." },
+    { name: "Prefect", tradeoff: "Plain Python functions with decorators and little setup; best for simple pipelines." },
+    { name: "Cron or scheduled queries", tradeoff: "Nothing to run, but no dependencies between jobs: the transform can start before the extract has finished, and a failure is silent." },
+  ],
+  clouds: { gcp: "Cloud Composer", aws: "MWAA", azure: "Data Factory / Managed Airflow" },
+  pricing: "A small always-on environment (scheduler, web server, workers), whatever the data volume.",
+  realWorld: { who: "Knight Capital", what: "Not a data pipeline, but the clearest lesson on unattended automation: 97 automated emails about the faulty system were sent before the market opened and nobody acted on them, because they were not designed as alerts.", url: "https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf" },
+  defaults: {},
+};
+
+export const PALETTE: NodeKind[] = ["oltp", "events", "cdc", "extract", "kafka", "flink", "spark", "lake", "quality", "warehouse", "redis", "bi", "airflow"];
 
 /** Which kinds each kind may send data to. Wires follow the data. */
 export const CAN_SEND_TO: Record<NodeKind, NodeKind[]> = {
   oltp: ["cdc", "extract", "bi"],
   events: ["kafka"],
   cdc: ["kafka"],
-  extract: ["lake", "warehouse"],
+  extract: ["lake", "warehouse", "quality"],
   kafka: ["flink", "spark", "lake"],
   flink: ["redis", "warehouse", "lake"],
-  spark: ["warehouse", "lake"],
-  lake: ["spark", "warehouse"],
+  spark: ["warehouse", "lake", "quality"],
+  lake: ["spark", "warehouse", "quality", "bi"],
+  quality: ["warehouse", "lake"],
+  airflow: [],
   warehouse: ["bi"],
   redis: ["bi"],
   bi: [],
@@ -251,7 +285,8 @@ const WIRE_HINT: Partial<Record<NodeKind, string>> = {
   flink: "A stream processor reads from the event log. Wire Kafka into it.",
   spark: "A batch job reads files from the lake, or a time range from the event log.",
   redis: "A serving store is filled by a stream processor.",
-  bi: "A dashboard reads from the warehouse or a serving store.",
+  bi: "A dashboard reads from the warehouse, a serving store, or tables in the lake.",
+  quality: "A quality gate checks a batch before it is published: wire an extract, a batch job or the lake into it.",
   lake: "The lake receives data from an extract, the event log, or a processing job.",
   warehouse: "The warehouse is loaded from the lake, an extract, or a processing job.",
 };
@@ -275,6 +310,7 @@ export function wireRefusal(g: Graph, fromId: string, toId: string): string | nu
   const from = g.nodes.find((n) => n.id === fromId);
   const to = g.nodes.find((n) => n.id === toId);
   if (!from || !to) return "Unknown component.";
+  if (from.kind === "airflow" || to.kind === "airflow") return "The orchestrator schedules the jobs. It is not part of the data flow, so it has no wires.";
   if (g.edges.some((e) => e.from === fromId && e.to === toId)) return "These two are already wired.";
   if (!CAN_SEND_TO[from.kind].includes(to.kind)) {
     if (CAN_SEND_TO[to.kind].includes(from.kind)) return `Wires follow the data: drag from ${KINDS[to.kind].label} to ${KINDS[from.kind].label}.`;
@@ -295,13 +331,13 @@ export function subtitleOf(n: SimNode): string {
     case "extract":
       return `${c.mode === "full" ? "full load" : "incremental"} · ${c.every ?? "daily"}`;
     case "kafka":
-      return `${c.partitions ?? 1} partitions · ${c.retentionDays ?? 7} d kept`;
+      return `${c.partitions ?? 1} partitions · ${c.retentionDays ?? 7} d kept${c.schemaRegistry ? " · registry" : ""}`;
     case "flink":
       return `${c.parallelism ?? 1} subtasks · ${c.idempotentSink ? "upsert sink" : "append sink"}`;
     case "spark":
       return `${c.executors ?? 1} executors · ${c.every ?? "daily"} · ${c.write ?? "append"}${c.spot ? " · spot" : ""}`;
     case "lake":
-      return `${c.format ?? "json"} · ${c.partitioned ? "by date" : "one folder"}`;
+      return `${c.format ?? "json"} · ${c.partitioned ? "by date" : "one folder"}${c.tableFormat ? " · Iceberg" : ""}`;
     case "warehouse":
       return c.partitioned ? "partitioned by date" : "not partitioned";
     case "bi":
@@ -314,6 +350,12 @@ export function subtitleOf(n: SimNode): string {
       return "clicks, GPS pings";
     case "redis":
       return "latest state per key";
+    case "quality": {
+      const on = [c.checkUnique, c.checkVolume, c.checkSchema].filter(Boolean).length;
+      return `${on} of 3 checks on`;
+    }
+    case "airflow":
+      return "runs jobs in order · retries · alerts";
   }
 }
 

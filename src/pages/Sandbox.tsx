@@ -1,8 +1,8 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from "lz-string";
-import { Check, ChevronRight, CircleHelp, Download, Link2, Plus, RefreshCw, Search, Trash2, Upload } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Check, ChevronRight, CircleCheck, CircleHelp, CircleX, Download, Link2, Plus, RefreshCw, Search, Trash2, Trophy, Upload } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
-import type { Cloud, Graph, Incident, Workload } from "../engine";
+import { checkGoals, type Cloud, type Goal, type Graph, type Incident, type Workload } from "../engine";
 import { useChat, useChatSource } from "../chat/store";
 import { loadProgress, updateProgress, type Saved } from "../progress";
 import { CATEGORIES, SCENARIOS, scenarioById, type Scenario } from "../scenarios";
@@ -28,7 +28,7 @@ function decodeShared(d: string): Shared | null {
   }
 }
 
-type Current = Pick<Scenario, "title" | "blurb" | "tryThis" | "source" | "story">;
+type Current = Pick<Scenario, "title" | "blurb" | "tryThis" | "source" | "story"> & Partial<Pick<Scenario, "id" | "goals" | "solution">>;
 
 const apply = (s: Shared) => useWorkspace.getState().load(s.graph, s.workload, s.cloud, s.incident);
 
@@ -66,6 +66,41 @@ function TryList({ title, steps }: { title: string; steps: string[] }) {
   );
 }
 
+/** A challenge's targets, re-checked by the simulator on every change to the canvas. */
+function Goals({ id, goals, solution }: { id: string; goals: Goal[]; solution?: Graph }) {
+  const graph = useWorkspace((s) => s.graph);
+  const workload = useWorkspace((s) => s.workload);
+  const cloud = useWorkspace((s) => s.cloud);
+  const lines = useMemo(() => checkGoals(graph, workload, cloud, goals), [graph, workload, cloud, goals]);
+  const met = lines.filter((l) => l.ok).length;
+  const solved = met === lines.length;
+  useEffect(() => {
+    if (solved) updateProgress((p) => (p.solved = [...new Set([...(p.solved ?? []), id])]));
+  }, [solved, id]);
+  return (
+    <>
+      <span className="try-progress">Targets · {met}/{lines.length} met</span>
+      <ul className="goal-list">
+        {lines.map((l) => (
+          <li key={l.label} className={l.ok ? "ok" : "no"}>
+            {l.ok ? <CircleCheck size={15} /> : <CircleX size={15} />}
+            <span>
+              {l.label}
+              <small>{l.detail}</small>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {solved && <p className="goal-solved"><Trophy size={15} /> Every target met. Now try it on another cloud, or for less.</p>}
+      {solution && !solved && (
+        <button className="linkish goal-reveal" onClick={() => confirm("Replace your design with one possible solution?") && useWorkspace.getState().load(solution, workload, cloud)}>
+          Stuck? Show one solution
+        </button>
+      )}
+    </>
+  );
+}
+
 export function Sandbox() {
   const [params, setParams] = useSearchParams();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -75,6 +110,7 @@ export function Sandbox() {
   const [query, setQuery] = useState("");
   const [openCat, setOpenCat] = useState<string | null>(() => scenarioById(params.get("preset"))?.category ?? "quickbite");
   const [saving, setSaving] = useState(false);
+  const solvedIds = loadProgress().solved ?? [];
   const [name, setName] = useState("");
   const [desc, setDesc] = useState("");
 
@@ -160,7 +196,7 @@ export function Sandbox() {
 
       {current && (
         <section className="scenario-card">
-          <span className="tag">{current.source ?? "Current scenario"}</span>
+          <span className="tag">{current.source ?? (current.goals ? "Challenge" : "Current scenario")}</span>
           <b>{current.title}</b>
           {current.blurb && <p>{current.blurb}</p>}
           {current.story && (
@@ -169,6 +205,7 @@ export function Sandbox() {
               <Markdown>{current.story}</Markdown>
             </details>
           )}
+          {current.goals && current.id && <Goals id={current.id} goals={current.goals} solution={current.solution} />}
           {current.tryThis.length > 0 && <TryList title={current.title} steps={current.tryThis} />}
         </section>
       )}
@@ -177,7 +214,7 @@ export function Sandbox() {
         <h4>Starting points <span className="muted small">{SCENARIOS.length}</span></h4>
         <label className="preset-search">
           <Search size={14} />
-          <input placeholder="Search: live, Shopify, cost..." value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search starting points" />
+          <input placeholder="Search: live, deletes, Shopify, cost..." value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search starting points" />
         </label>
         {CATEGORIES.map((cat) => {
           const q = query.trim().toLowerCase();
@@ -196,7 +233,7 @@ export function Sandbox() {
                   {list.map((p) => (
                     <button key={p.id} className={`preset${current?.title === p.title ? " on" : ""}`} onClick={() => setParams({ preset: p.id })} title={p.blurb}>
                       <span className="preset-name">
-                        <span>{p.title}</span>
+                        <span>{p.title}{solvedIds.includes(p.id) ? " ✓" : ""}</span>
                         {p.source && <span className="preset-source">{p.source}</span>}
                       </span>
                       <ChevronRight size={14} />

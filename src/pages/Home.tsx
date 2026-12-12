@@ -1,6 +1,7 @@
 import { ArrowRight, Boxes, Coins, MousePointerClick, Siren, Sparkles, Spline } from "lucide-react";
 import { Link } from "react-router-dom";
-import { PALETTE, type NodeKind } from "../engine";
+import { INCIDENTS, PALETTE, type NodeKind } from "../engine";
+import { TOOL_GROUPS } from "../tools";
 import { CATEGORIES, SCENARIOS } from "../scenarios";
 import { KindIcon } from "../ui/icons";
 
@@ -52,7 +53,7 @@ const HOW = [
   { icon: Spline, title: "Wire it", text: "Drag sources, an event log, processing, a lake and a warehouse onto the canvas. Data flows along your wires." },
   { icon: MousePointerClick, title: "Click it", text: "Every component shows what it is best for, when it is the wrong tool, its alternatives and what each one trades away." },
   { icon: Coins, title: "Price it", text: "Set millions of rows a day and see storage, freshness and the monthly bill on Google Cloud, AWS or Azure." },
-  { icon: Siren, title: "Break it", text: "Retry a task, send four times the traffic, make one key hot. Every failure explains itself, with a fix and its trade-off." },
+  { icon: Siren, title: "Break it", text: "Retry a task, send four times the traffic, rename a column, ask to be deleted. Every failure explains itself, with a fix and its trade-off." },
 ];
 
 export function Home() {
@@ -69,13 +70,15 @@ export function Home() {
             <Link className="btn primary big" to="/sandbox?preset=naive">
               Open the sandbox <ArrowRight size={18} />
             </Link>
+            <Link className="btn big" to="/tools">Browse the tools</Link>
             <Link className="btn big" to="/ai"><Sparkles size={16} /> Add an AI reviewer</Link>
           </div>
           <p className="hero-stats">
             <span><b>{PALETTE.length}</b> components</span>
             <span><b>{SCENARIOS.length}</b> scenarios</span>
             <span><b>3</b> clouds</span>
-            <span><b>4</b> incidents</span>
+            <span><b>{INCIDENTS.length - 1}</b> incidents</span>
+            <span><b>{TOOL_GROUPS.reduce((n, g) => n + g.tools.length, 0)}</b> tools explained</span>
           </p>
         </div>
         <HeroDiagram />
@@ -90,7 +93,7 @@ export function Home() {
                 <span className="entry-icon"><Boxes size={20} /></span>
                 <h3>{s.title}</h3>
                 <p>{s.blurb}</p>
-                <span className="entry-go">{s.source ?? "Open"} <ArrowRight size={14} /></span>
+                <span className="entry-go">{s.source ?? (s.goals ? `${s.goals.length} targets` : "Open")} <ArrowRight size={14} /></span>
               </Link>
             ))}
           </div>

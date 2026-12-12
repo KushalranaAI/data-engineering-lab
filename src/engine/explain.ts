@@ -15,6 +15,9 @@ export const INCIDENTS: IncidentSpec[] = [
   { id: "peak", label: "Traffic goes 4x", what: "A festival evening: four times the usual peak." },
   { id: "hotKey", label: "One key goes hot", what: "40% of all events carry the same key (one huge restaurant, one viral item)." },
   { id: "cdcStall", label: "CDC connector stalls", what: "The change-capture connector stops reading for an hour." },
+  { id: "partialLoad", label: "Half-empty load", what: "The extract delivers a tenth of yesterday's rows. No job fails." },
+  { id: "schemaChange", label: "A column is renamed", what: "The app team renames a field in the source without telling anyone." },
+  { id: "deleteRequest", label: "Delete my data", what: "A customer asks for their personal data to be deleted, with 30 days to comply." },
 ];
 
 export interface WhatIf {
@@ -65,5 +68,42 @@ function relevant(g: Graph, i: Incident): boolean {
   if (i === "cdcStall") return has("cdc");
   if (i === "hotKey") return has("kafka");
   if (i === "retry") return has("spark") || has("flink");
+  if (i === "partialLoad") return has("extract");
+  if (i === "deleteRequest") return has("lake") || has("kafka");
+  if (i === "peak") return has("kafka") || has("cdc");
   return true;
+}
+
+/** A target a challenge sets. Every goal is checked by re-running the simulator, never by looking at which components were used. */
+export type Goal =
+  | { type: "fresh"; maxSec: number }
+  | { type: "cost"; maxUsd: number }
+  | { type: "healthy" }
+  | { type: "survives"; incident: Incident };
+
+export interface GoalLine {
+  label: string;
+  ok: boolean;
+  detail: string;
+}
+
+export function checkGoals(g: Graph, w: Workload, cloud: Cloud, goals: Goal[]): GoalLine[] {
+  const res = simulate(g, w, { cloud });
+  return goals.map((goal): GoalLine => {
+    switch (goal.type) {
+      case "fresh":
+        return { label: `Every dashboard gets data at most ${fmtAge(goal.maxSec)} old`, ok: res.freshnessSec !== null && res.freshnessSec <= goal.maxSec, detail: res.freshnessSec === null ? "nothing reaches a dashboard" : `now ${fmtAge(res.freshnessSec)}` };
+      case "cost":
+        return { label: `Costs at most ${fmtUsd(goal.maxUsd)} a month`, ok: res.monthlyUsd <= goal.maxUsd, detail: `now ${fmtUsd(res.monthlyUsd)}` };
+      case "healthy": {
+        const open = res.issues.filter((i) => i.severity !== "info");
+        return { label: "No problems or risks on a normal day", ok: res.freshnessSec !== null && open.length === 0, detail: open.length ? `${open.length} open: ${open[0].text}` : "none" };
+      }
+      case "survives": {
+        const spec = INCIDENTS.find((i) => i.id === goal.incident)!;
+        const broke = simulate(g, w, { cloud, incident: goal.incident }).issues.find((i) => i.severity === "bad");
+        return { label: `Survives: ${spec.label.toLowerCase()}`, ok: res.freshnessSec !== null && !broke, detail: broke ? broke.text : "nothing breaks" };
+      }
+    }
+  });
 }

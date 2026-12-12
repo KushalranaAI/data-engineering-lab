@@ -109,7 +109,8 @@ export const useWorkspace = create<WorkspaceState>((set, get) => ({
   setRightTab: (rightTab) => set({ rightTab }),
   toggleDetailed: () => set((s) => ({ detailed: !s.detailed })),
   applyAction: (a) => {
-    get().updateConfig(a.nodeId, a.patch);
+    if ("add" in a) get().addNode(a.add);
+    else get().updateConfig(a.nodeId, a.patch);
     get().notify(`Applied: ${a.label}`);
   },
   setWorkload: (w) => set((s) => ({ workload: { ...s.workload, ...w } })),
