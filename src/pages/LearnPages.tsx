@@ -47,7 +47,10 @@ export function LessonPage() {
   const { slug } = useParams();
   const lesson = lessonBySlug(slug);
   const [done, setDone] = useState<string[]>(() => loadProgress().lessonsDone ?? []);
-  useEffect(() => window.scrollTo(0, 0), [slug]);
+  // braces matter: newer Chrome returns a Promise from scrollTo, and an effect may only return a cleanup function
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [slug]);
   useChatSource("lesson", {
     label: lesson ? `Lesson ${lesson.chapter} · ${lesson.title}` : "Lesson",
     suggestions: ["Explain this lesson's main idea with a different example", "Quiz me on this lesson", "What would an interviewer ask about this?"],
