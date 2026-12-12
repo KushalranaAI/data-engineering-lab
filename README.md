@@ -8,6 +8,12 @@ no cloud bill.
 
 ## What you can do
 
+- **Follow the path**: 15 short lessons that follow one food order from the app database to a dashboard. Each
+  answers one question and links into the sandbox, a simulator or a query you can run.
+- **Write real SQL**: 12 exercises and a playground on QuickBite's tables, run by DuckDB compiled to WebAssembly in
+  your browser. Answers are checked against the result, not the text.
+- **Move one slider**: 10 small simulators (row vs column, Parquet pruning, the retry trap, join fan-out, shuffle vs
+  broadcast, skew, partitions and consumers, late events, the cost of freshness, scan cost).
 - **Build on a canvas.** Drag components, wire them in the direction the data flows. Wrong wires explain why.
 - **Click any component** to see what it is best for, when it is the wrong tool, its alternatives and the trade-off
   of each, what it is called on Google Cloud, AWS and Azure, how it is priced, and a real company's write-up.
@@ -60,7 +66,9 @@ every rule. Case-study sources and their caveats are in [docs/RESEARCH.md](docs/
 1. **Sandbox core** (done): the canvas, the pipeline engine, component cards, 3 clouds, AI review.
 2. **Reliability and governance** (done): quality gate, orchestrator, lakehouse table format, schema registry,
    7 incidents, challenges with targets, 6 case studies, the tool library.
-3. Lessons that follow one food order from the app database to the dashboard, small focused simulators, and a SQL
-   practice sandbox.
+3. **The path** (done): 15 lessons, 10 focused simulators, and a SQL practice sandbox on DuckDB-WASM.
+
+The first SQL query downloads the database engine (about 8 MB compressed), once. Lesson format and fact rules are
+in [CONTENT_GUIDE.md](CONTENT_GUIDE.md).
 
 MIT licensed.

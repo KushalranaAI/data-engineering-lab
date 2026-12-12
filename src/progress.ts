@@ -20,6 +20,11 @@ export interface Progress {
   tried?: Record<string, number[]>;
   /** challenge ids whose goals were all met at least once */
   solved?: string[];
+  /** lesson slugs marked as done */
+  lessonsDone?: string[];
+  /** SQL exercise ids answered correctly, and the query last typed for each ("free" is the playground) */
+  sqlSolved?: string[];
+  sqlDrafts?: Record<string, string>;
 }
 
 const KEY = "data-engineer:progress:v1";

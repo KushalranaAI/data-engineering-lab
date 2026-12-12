@@ -76,7 +76,8 @@ function aiServerKeys(): Plugin {
 function contentSecurityPolicy(): Plugin {
   const csp = [
     "default-src 'self'",
-    "script-src 'self'",
+    "script-src 'self' 'wasm-unsafe-eval'", // DuckDB runs as WebAssembly
+    "worker-src 'self' blob:",
     "style-src 'self' 'unsafe-inline'", // React sets inline style attributes
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
@@ -97,6 +98,6 @@ export default defineConfig({
   base: "./",
   plugins: [react(), aiProxy(), aiServerKeys(), contentSecurityPolicy()],
   server: { port: 5190 },
-  build: { chunkSizeWarningLimit: 2000 },
+  build: { chunkSizeWarningLimit: 2000, assetsInlineLimit: 0 },
   test: { environment: "node", include: ["src/**/*.test.ts", "server/**/*.test.ts"] },
 } as never);

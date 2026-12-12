@@ -2,6 +2,10 @@ import { ArrowRight, Boxes, Coins, MousePointerClick, Siren, Sparkles, Spline } 
 import { Link } from "react-router-dom";
 import { INCIDENTS, PALETTE, type NodeKind } from "../engine";
 import { TOOL_GROUPS } from "../tools";
+import { LESSONS } from "../lessons";
+import { loadProgress } from "../progress";
+import { SIMS } from "../sims";
+import { EXERCISES } from "../sql/exercises";
 import { CATEGORIES, SCENARIOS } from "../scenarios";
 import { KindIcon } from "../ui/icons";
 
@@ -65,18 +69,21 @@ export function Home() {
           <h1>
             Learn data engineering by <em>building</em> the pipeline.
           </h1>
-          <p className="lead">Wire an app database, Kafka, Flink, Spark, a lake and a warehouse on a canvas. Push millions of rows through them, see what it costs, and fix what breaks.</p>
+          <p className="lead">Follow one food order from the app database to a dashboard. Wire Kafka, Flink, Spark, a lake and a warehouse on a canvas, push millions of rows through them, write real SQL, and fix what breaks.</p>
           <div className="row gap">
-            <Link className="btn primary big" to="/sandbox?preset=naive">
-              Open the sandbox <ArrowRight size={18} />
+            <Link className="btn primary big" to={`/learn/${(LESSONS.find((l) => !(loadProgress().lessonsDone ?? []).includes(l.slug)) ?? LESSONS[0]).slug}`}>
+              {(loadProgress().lessonsDone ?? []).length ? "Continue the path" : "Start the path"} <ArrowRight size={18} />
             </Link>
-            <Link className="btn big" to="/tools">Browse the tools</Link>
+            <Link className="btn big" to="/sandbox?preset=naive">Open the sandbox</Link>
+            <Link className="btn big" to="/sql">Practise SQL</Link>
             <Link className="btn big" to="/ai"><Sparkles size={16} /> Add an AI reviewer</Link>
           </div>
           <p className="hero-stats">
+            <span><b>{LESSONS.length}</b> lessons</span>
+            <span><b>{EXERCISES.length}</b> SQL exercises</span>
+            <span><b>{SIMS.length}</b> simulators</span>
             <span><b>{PALETTE.length}</b> components</span>
             <span><b>{SCENARIOS.length}</b> scenarios</span>
-            <span><b>3</b> clouds</span>
             <span><b>{INCIDENTS.length - 1}</b> incidents</span>
             <span><b>{TOOL_GROUPS.reduce((n, g) => n + g.tools.length, 0)}</b> tools explained</span>
           </p>
