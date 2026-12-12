@@ -42,6 +42,9 @@ export function SimView({ sim }: { sim: SimDef }) {
   const out = useMemo(() => sim.run(p), [sim, p]);
   const max = Math.max(1e-9, ...(out.bars ?? []).map((b) => b.value));
   const changed = sim.params.some((x) => p[x.key] !== sim.defaults[x.key]);
+  // Tick reads the verdict: pleased or worried only when the tiles agree, thinking when they compare a bad way with a good one
+  const tones = out.tiles.map((t) => t.tone);
+  const tone = tones.includes("bad") === tones.includes("good") ? undefined : tones.includes("bad") ? "bad" : "good";
   return (
     <section className="simbox" aria-label={sim.title}>
       <header className="simbox-head">
@@ -76,7 +79,9 @@ export function SimView({ sim }: { sim: SimDef }) {
               ))}
             </div>
           )}
-          <p className="simbox-verdict">{out.verdict}</p>
+          <kr-guide className="kr-host" name="tick" size={84} mood={tone === "good" ? "happy" : tone === "bad" ? "oops" : "think"} tone={tone}>
+            <p className="simbox-verdict">{out.verdict}</p>
+          </kr-guide>
         </div>
       </div>
       <p className="simbox-tradeoff"><span className="tag">Trade-off</span>{sim.tradeoff}</p>

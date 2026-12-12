@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Check, CircleCheck, Clock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useChatSource } from "../chat/store";
+import { cuesFromMarkdown } from "../design/world.js";
 import { LESSONS, lessonBySlug } from "../lessons";
 import { loadProgress, updateProgress } from "../progress";
 import { SIMS } from "../sims";
@@ -66,6 +67,9 @@ export function LessonPage() {
   const prev = LESSONS[i - 1];
   const next = LESSONS[i + 1];
   const isDone = done.includes(lesson.slug);
+  const recall = cuesFromMarkdown(lesson.body);
+  // "Revise in 60 seconds" is the answer to the recall card, so that one section waits behind it (Practice and Next stay in place).
+  const revise = lesson.body.match(/^## Revise in 60 seconds.*\n([\s\S]*?)(?=^## |(?![\s\S]))/m);
   const toggle = () => {
     const list = isDone ? done.filter((s) => s !== lesson.slug) : [...done, lesson.slug];
     setDone(list);
@@ -80,7 +84,15 @@ export function LessonPage() {
         <p className="lead">{lesson.question}</p>
         <p className="lesson-oneline"><span className="tag">In one line</span>{lesson.oneLine}</p>
       </header>
-      <LessonMarkdown>{lesson.body}</LessonMarkdown>
+      <kr-guide className="kr-announce" name="pip" say="Read this one so you can explain it. At the end I'll ask you to tell it back to me, before you see the key points." />
+      <LessonMarkdown>{revise ? lesson.body.replace(revise[0], "") : lesson.body}</LessonMarkdown>
+      <kr-recall world="dataeng" lesson-id={lesson.slug} title={lesson.title} href={`#/learn/${lesson.slug}`} cues={JSON.stringify(recall.cues)} qa={JSON.stringify(recall.qa)} />
+      {revise && (
+        <details className="takeaways">
+          <summary>Revise in 60 seconds (open after you have tried)</summary>
+          <LessonMarkdown>{revise[1]}</LessonMarkdown>
+        </details>
+      )}
       <footer className="lesson-foot">
         <button className={`btn${isDone ? "" : " primary"}`} onClick={toggle}>
           <CircleCheck size={16} /> {isDone ? "Marked as done" : "Mark as done"}

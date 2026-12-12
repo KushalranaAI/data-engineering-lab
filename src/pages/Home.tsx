@@ -8,6 +8,8 @@ import { SIMS } from "../sims";
 import { EXERCISES } from "../sql/exercises";
 import { CATEGORIES, SCENARIOS } from "../scenarios";
 import { KindIcon } from "../ui/icons";
+import { Packet } from "../ui/Packet";
+import type { Place } from "../design/world.js";
 
 /** A tiny animated pipeline: the product in one picture. */
 function HeroDiagram() {
@@ -26,9 +28,9 @@ function HeroDiagram() {
           <g key={i}>
             <path d={d} className="hero-wire" />
             {[0, 1, 2].map((k) => (
-              <circle key={k} r="3" className="hero-dot">
+              <Packet key={k} who="tick" size={17}>
                 <animateMotion dur="1.8s" repeatCount="indefinite" begin={`${-k * 0.6 - i * 0.2}s`} path={d} />
-              </circle>
+              </Packet>
             ))}
           </g>
         ))}
@@ -61,6 +63,10 @@ const HOW = [
 ];
 
 export function Home() {
+  const done = loadProgress().lessonsDone ?? [];
+  const next = LESSONS.find((l) => !done.includes(l.slug));
+  // the world map: one stop per lesson, lit when the lesson is marked done
+  const places: Place[] = LESSONS.map((l) => ({ id: l.slug, title: l.title, href: `#/learn/${l.slug}`, done: done.includes(l.slug) ? 1 : 0, total: 1 }));
   return (
     <div className="page home">
       <section className="hero">
@@ -71,8 +77,8 @@ export function Home() {
           </h1>
           <p className="lead">Follow one food order from the app database to a dashboard. Wire Kafka, Flink, Spark, a lake and a warehouse on a canvas, push millions of rows through them, write real SQL, and fix what breaks.</p>
           <div className="row gap">
-            <Link className="btn primary big" to={`/learn/${(LESSONS.find((l) => !(loadProgress().lessonsDone ?? []).includes(l.slug)) ?? LESSONS[0]).slug}`}>
-              {(loadProgress().lessonsDone ?? []).length ? "Continue the path" : "Start the path"} <ArrowRight size={18} />
+            <Link className="btn primary big" to={`/learn/${(next ?? LESSONS[0]).slug}`}>
+              {done.length ? "Continue the path" : "Start the path"} <ArrowRight size={18} />
             </Link>
             <Link className="btn big" to="/sandbox?preset=naive">Open the sandbox</Link>
             <Link className="btn big" to="/sql">Practise SQL</Link>
@@ -90,6 +96,14 @@ export function Home() {
         </div>
         <HeroDiagram />
       </section>
+
+      <kr-world
+        current="dataeng"
+        ref={(el: (HTMLElement & { places: Place[] }) | null) => void (el && (el.places = places))}
+        here={next?.slug}
+        resume-href={next ? `#/learn/${next.slug}` : undefined}
+        resume-label={next ? `Chapter ${next.chapter}: ${next.title}` : undefined}
+      />
 
       {CATEGORIES.map((cat) => (
         <section key={cat.id}>

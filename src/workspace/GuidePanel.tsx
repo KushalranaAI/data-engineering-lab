@@ -78,7 +78,7 @@ export function GuidePanel() {
       )}
       {guide.advice.length > 0 && (
         <section className="stack">
-          <h4>Fix next</h4>
+          <h4><kr-character name="tick" mood="think" size={34} /> Tick says: fix next</h4>
           {guide.advice.map((a, i) => <AdviceCard key={a.text} a={a} open={i === 0} />)}
         </section>
       )}
