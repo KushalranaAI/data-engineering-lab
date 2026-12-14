@@ -1,4 +1,4 @@
-import { Check, CircleCheck, Eye, Lightbulb, Play, RotateCcw, TriangleAlert } from "lucide-react";
+import { ArrowDown, Check, CircleCheck, Eye, Lightbulb, Play, RotateCcw, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useChatSource } from "../chat/store";
@@ -29,6 +29,7 @@ export function SqlPage() {
     setVerdict(null);
     setHint(false);
     setSolution(false);
+    document.querySelector(".sql-page")?.scrollTo(0, 0); // small screens: the list sits below the editor, so picking an exercise jumps back up
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
@@ -108,6 +109,10 @@ export function SqlPage() {
       </aside>
 
       <main className="sql-main">
+        {/* shown on small screens only, where the list and the tables come after the editor */}
+        <button className="btn small sql-jump" onClick={() => document.querySelector(".sql-side")?.scrollIntoView({ behavior: "smooth" })}>
+          <ArrowDown size={14} /> Exercises and tables
+        </button>
         {ex ? (
           <section className="sql-task">
             <span className="tag">{ex.level} · {ex.topic}</span>
@@ -118,7 +123,7 @@ export function SqlPage() {
         ) : (
           <section className="sql-task">
             <h1>Playground</h1>
-            <p>Query the six tables on the left any way you like. You can also CREATE, UPDATE and DROP: "Reset data" rebuilds everything.</p>
+            <p>Query the six tables listed under Tables any way you like. You can also CREATE, UPDATE and DROP: "Reset data" rebuilds everything.</p>
           </section>
         )}
 

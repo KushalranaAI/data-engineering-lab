@@ -1046,7 +1046,7 @@ details.privacy summary { color: var(--text-2); }
 .tools-head { display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
 .tools-head h1 { margin: 0; }
 .tools-question { margin: -6px 0 14px; color: var(--muted); font-size: 0.9rem; }
-.tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 14px; }
 .tool { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
 .tool h3 { margin: 0; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
 .tool p { margin: 0; font-size: 0.86rem; color: var(--text-2); line-height: 1.5; }
@@ -1153,4 +1153,59 @@ details.privacy summary { color: var(--text-2); }
 .sql-verdict.no { background: #eab30810; border: 1px solid #eab30840; }
 .sql-verdict.no svg { color: var(--warm); }
 .sql-solution { margin: 0; padding: 12px 14px; border-radius: var(--r); background: var(--panel); border: 1px dashed var(--line-2); font-size: 0.84rem; overflow-x: auto; }
-@media (max-width: 860px) { .sql-page { grid-template-columns: 1fr; } .sql-side { border-right: 0; border-bottom: 1px solid var(--line); max-height: 40vh; } }
+.sql-jump { display: none; }
+/* tablets and phones: one scrolling column. The editor and its result come first, the exercise list and the tables follow. */
+@media (max-width: 860px) {
+  .sql-page { display: flex; flex-direction: column; overflow-y: auto; }
+  .sql-main { order: -1; flex: none; overflow: visible; padding: 20px 16px 28px; }
+  .sql-side { flex: none; overflow: visible; border-right: 0; border-top: 1px solid var(--line); padding: 22px 16px 96px; }
+  .sql-jump { display: inline-flex; align-self: flex-start; }
+}
+
+/* ---------- small screens: phones and tablets ----------
+   Everything here sits at or below 900px, after the rest of the file, so the desktop layout is untouched. */
+@media (max-width: 900px) {
+  body { font-size: 15px; }
+  /* tap targets of at least 40px */
+  .btn, select, .segmented button, .chip-toggle, .ai-chip, .lesson-back, .chat-suggestions button { min-height: 40px; }
+  .icon-btn:not(.sm), .chat-head .icon-btn.sm, .chat-send { width: 40px; height: 40px; }
+  .nav nav a { min-height: 40px; min-width: 40px; justify-content: center; }
+  kr-roadmaps::part(button), kr-lantern::part(button) { min-width: 40px; height: 40px; justify-content: center; }
+  .lesson-body details summary, details.takeaways > summary { padding: 6px 0; }
+  .sql-schema .linkish { padding: 8px 0; }
+  /* a slider you can grab with a thumb: a 40px band and a bigger knob */
+  input[type="range"] { height: 40px; margin: 0; }
+  input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10px; }
+  input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; }
+  .simbox-controls { gap: 8px; }
+  /* iOS zooms the whole page when a focused field is smaller than 16px */
+  select, input[type="number"], input:not([type]), input[type="text"], input[type="password"], textarea, .sql-editor, .preset-search input { font-size: 16px; }
+}
+@media (max-width: 640px) {
+  /* top bar on one row: the section links share whatever width is left */
+  .nav { gap: 6px; padding: 0 8px; }
+  .nav > .grow { display: none; }
+  .nav nav { flex: 1 1 auto; }
+  .nav nav a { flex: 1 1 34px; min-width: 34px; max-width: 48px; padding: 0; }
+  .brand { min-height: 40px; }
+  .ai-chip { margin-left: auto; min-width: 40px; padding: 0; justify-content: center; }
+  /* reading text of at least 15px */
+  .lesson-row .grow span, .simbox-head p, .simbox-bar, .simbox-verdict, .simbox-tradeoff, .setting, .tool p, .tool dl, .tools-question, .entry p, .how-step p, .footnote, .hint, .small, .preset, .sql-schema, .field, .warn-note, .lesson-body table, .chat-msg, .chat-intro p, .chat-suggestions button, .sim-lesson { font-size: 0.94rem; }
+  .help { font-size: 0.86rem; }
+  .prose { overflow-wrap: break-word; }
+  /* an in-app link is one unbreakable box on desktop; on a phone it has to wrap with the sentence */
+  .lesson-body .lesson-link { display: inline; }
+  .lesson-body .lesson-link svg { margin-left: 4px; vertical-align: -1px; }
+}
+@media (max-width: 560px) {
+  /* footer links you can tap, and the chat button lifted clear of them */
+  .credit { height: 40px; gap: 6px; padding: 0 10px; }
+  .credit-links a { width: 32px; height: 40px; }
+  .chat-fab { bottom: 50px; }
+  .chat { bottom: 108px; height: min(600px, calc(100dvh - 122px)); }
+}
+/* the hero picture: its cards stop shrinking at 58px, so the last one is pinned inside the frame instead of running off it */
+@media (max-width: 480px) {
+  .hero-node { font-size: 0.64rem; padding: 8px 3px; }
+  .hero-node:nth-last-child(2) { left: auto !important; right: 8px; }
+}

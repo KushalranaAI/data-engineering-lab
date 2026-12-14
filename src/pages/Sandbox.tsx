@@ -292,7 +292,13 @@ export function Sandbox() {
     </div>
   );
 
-  return <Workspace left={left} leftLabel="scenarios" />;
+  return (
+    <>
+      {/* a canvas to drag on plus two side panels: below 900px this says so, with a way back */}
+      <kr-desktop-only what="The sandbox" back-href="#/learn" back-label="Back to the path" />
+      <Workspace left={left} leftLabel="scenarios" />
+    </>
+  );
 }
 
 function decodeFile(text: string): Shared | null {
