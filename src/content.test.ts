@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LESSONS, lessonBlocks, parseFlow } from "./lessons";
+import { LESSONS, lessonBlocks, parseFlow, readMinutes } from "./lessons";
 import { scenarioById } from "./scenarios";
 import { SIMS, simById } from "./sims";
 import { exerciseById } from "./sql/exercises";
@@ -52,6 +52,13 @@ describe("lessons", () => {
       }
     expect(bad).toEqual([]);
   }, 60000);
+});
+
+it("reading time is 220 words a minute, rounded up, at least 1, with fenced code left out", () => {
+  expect(readMinutes("")).toBe(1);
+  expect(readMinutes("word ".repeat(220))).toBe(1);
+  expect(readMinutes("word ".repeat(221))).toBe(2);
+  expect(readMinutes("word ".repeat(220) + "\n```sql\n" + "select ".repeat(500) + "\n```\n")).toBe(1);
 });
 
 describe("simulators", () => {

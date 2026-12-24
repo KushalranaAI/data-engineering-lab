@@ -128,7 +128,7 @@ export function Inspector() {
   const issues = sim.issues.filter((i) => i.nodeId === n.id);
   return (
     <div className="inspector">
-      <div className="inspector-head" style={{ ["--kind" as string]: spec.color }}>
+      <div className="inspector-head">
         <KindIcon kind={n.kind} size={18} />
         <div>
           <h3>{nodeTitle(n, graph.nodes)}</h3>

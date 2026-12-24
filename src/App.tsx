@@ -1,4 +1,5 @@
-import { Activity, Boxes, Database, Lock, Route as RouteIcon, Sparkles, Wrench } from "lucide-react";
+import { Activity, Boxes, Database, Lock, Moon, Route as RouteIcon, Sparkles, Sun, Wrench } from "lucide-react";
+import { useEffect } from "react";
 import { HashRouter, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { useAi, useAiActive } from "./ai/settings";
 import { ChatWidget } from "./chat/ChatWidget";
@@ -6,30 +7,40 @@ import { AiSettingsPage } from "./pages/AiSettingsPage";
 import { Home } from "./pages/Home";
 import { LearnPage, LessonPage, SimsPage } from "./pages/LearnPages";
 import { SqlPage } from "./pages/SqlPage";
-import { LESSONS } from "./lessons";
+import { FAMILY, roadmapById } from "./design/roadmaps.js";
+import { LESSONS, lessonBySlug } from "./lessons";
 import { loadProgress } from "./progress";
 import { Sandbox } from "./pages/Sandbox";
 import { ToolsPage } from "./pages/ToolsPage";
 import { useWorkspace } from "./state/workspace";
+import { toggleTheme, useTheme } from "./theme";
 import { Credit } from "./ui/Credit";
 import { Logo } from "./ui/icons";
+
+const PATH = roadmapById("dataeng")!.name;
+const PAGES: Record<string, string> = { learn: "Lessons", sandbox: "Sandbox", sql: "SQL practice", sims: "Simulations", tools: "Tool library", ai: "AI settings" };
 
 function Nav() {
   const presenter = useWorkspace((s) => s.presenter);
   const ai = useAiActive();
   const locked = useAi((s) => s.status === "locked");
-  useLocation(); // re-read progress on every navigation, so the family switcher stays current
+  const dark = useTheme() === "dark";
+  const [, section, slug] = useLocation().pathname.split("/"); // also re-reads progress on every navigation, so the path switcher stays current
+  const page = (section === "learn" && lessonBySlug(slug)?.title) || PAGES[section];
+  useEffect(() => {
+    document.title = page ? `${page} · ${FAMILY.name} ${PATH}` : `${FAMILY.name} · ${PATH}`;
+  }, [page]);
   if (presenter) return null;
   const done = loadProgress().lessonsDone ?? [];
   const next = LESSONS.find((l) => !done.includes(l.slug));
   return (
     <header className="nav">
       <NavLink to="/" className="brand">
-        <Logo /> <span>Data Engineering Lab</span>
+        <Logo /> <span>{FAMILY.name} <small>{PATH}</small></span>
       </NavLink>
       <nav>
-        <NavLink to="/learn" title="The path">
-          <RouteIcon size={16} /> <span className="nav-label">Path</span>
+        <NavLink to="/learn" title="Lessons">
+          <RouteIcon size={16} /> <span className="nav-label">Lessons</span>
         </NavLink>
         <NavLink to="/sandbox" title="Sandbox">
           <Boxes size={16} /> <span className="nav-label">Sandbox</span>
@@ -37,8 +48,8 @@ function Nav() {
         <NavLink to="/sql" title="SQL practice">
           <Database size={16} /> <span className="nav-label">SQL</span>
         </NavLink>
-        <NavLink to="/sims" title="Simulators">
-          <Activity size={16} /> <span className="nav-label">Simulators</span>
+        <NavLink to="/sims" title="Simulations">
+          <Activity size={16} /> <span className="nav-label">Simulations</span>
         </NavLink>
         <NavLink to="/tools" title="Tool library">
           <Wrench size={16} /> <span className="nav-label">Tools</span>
@@ -53,8 +64,11 @@ function Nav() {
       />
       <kr-lantern world="dataeng" />
       <span className="grow" />
+      <button type="button" className="icon-btn" onClick={toggleTheme} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} title="Theme">
+        {dark ? <Sun size={18} /> : <Moon size={18} />}
+      </button>
       <NavLink to="/ai" className={`ai-chip${ai ? " on" : ""}${locked ? " locked" : ""}`} title={locked ? "Your saved AI key is locked: enter your passphrase" : ai ? "AI review is on" : "Add an AI key for a tailored review of your design"}>
-        {locked ? <Lock size={14} /> : <Sparkles size={14} />} <span className="nav-label">{locked ? "Unlock AI" : ai ? "AI on" : "Add AI"}</span>
+        {locked ? <Lock size={14} /> : <Sparkles size={14} />} <span className="nav-label">{locked ? "Unlock AI" : "AI settings"}</span>
       </NavLink>
     </header>
   );

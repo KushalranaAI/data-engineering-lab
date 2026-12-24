@@ -10,6 +10,9 @@ export interface Lesson {
   body: string;
 }
 
+/** Reading time at 220 words a minute, counted on the prose only (fenced code blocks are left out). */
+export const readMinutes = (body: string) => Math.max(1, Math.ceil(body.replace(/^```[\s\S]*?^```/gm, "").split(/\s+/).filter(Boolean).length / 220));
+
 /** Front matter is a flat `key: value` block between two `---` lines; values may contain colons. */
 export function parseLesson(path: string, raw: string): Lesson {
   const text = raw.replace(/\r\n/g, "\n");
@@ -19,14 +22,15 @@ export function parseLesson(path: string, raw: string): Lesson {
     const at = line.indexOf(":");
     if (at > 0) meta[line.slice(0, at).trim()] = line.slice(at + 1).trim().replace(/^"(.*)"$/, "$1");
   }
+  const body = m ? text.slice(m[0].length) : text;
   return {
     slug: path.split("/").pop()!.replace(/\.md$/, ""),
     chapter: Number(meta.chapter),
     title: meta.title ?? "",
     question: meta.question ?? "",
     oneLine: meta.oneLine ?? "",
-    minutes: Number(meta.minutes) || 10,
-    body: m ? text.slice(m[0].length) : text,
+    minutes: readMinutes(body), // computed, so the typed `minutes:` in the front matter is no longer read
+    body,
   };
 }
 

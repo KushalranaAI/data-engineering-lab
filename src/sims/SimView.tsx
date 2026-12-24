@@ -42,14 +42,14 @@ export function SimView({ sim }: { sim: SimDef }) {
   const out = useMemo(() => sim.run(p), [sim, p]);
   const max = Math.max(1e-9, ...(out.bars ?? []).map((b) => b.value));
   const changed = sim.params.some((x) => p[x.key] !== sim.defaults[x.key]);
-  // Tick reads the verdict: pleased or worried only when the tiles agree, thinking when they compare a bad way with a good one
+  // the note's tone: good or bad only when the tiles agree, neutral when they compare a bad way with a good one
   const tones = out.tiles.map((t) => t.tone);
   const tone = tones.includes("bad") === tones.includes("good") ? undefined : tones.includes("bad") ? "bad" : "good";
   return (
     <section className="simbox" aria-label={sim.title}>
       <header className="simbox-head">
         <div>
-          <span className="tag">Simulator</span>
+          <span className="tag">Simulation</span>
           <h3>{sim.title}</h3>
           <p>{sim.blurb}</p>
         </div>
@@ -79,7 +79,7 @@ export function SimView({ sim }: { sim: SimDef }) {
               ))}
             </div>
           )}
-          <kr-guide className="kr-host" name="tick" size={84} mood={tone === "good" ? "happy" : tone === "bad" ? "oops" : "think"} tone={tone}>
+          <kr-guide className="kr-host" tone={tone}>
             <p className="simbox-verdict">{out.verdict}</p>
           </kr-guide>
         </div>
@@ -92,5 +92,5 @@ export function SimView({ sim }: { sim: SimDef }) {
 /** Used by lessons: renders the simulator named in a ```sim block, or says which id is unknown. */
 export function SimEmbed({ id }: { id: string }) {
   const sim = simById(id.trim());
-  return sim ? <SimView sim={sim} /> : <p className="hint">Unknown simulator "{id.trim()}".</p>;
+  return sim ? <SimView sim={sim} /> : <p className="hint">Unknown simulation "{id.trim()}".</p>;
 }

@@ -36,7 +36,7 @@ function FlowDiagram({ src }: { src: string }) {
 const text = (node: ReactNode): string => (typeof node === "string" ? node : Array.isArray(node) ? node.map(text).join("") : isValidElement<{ children?: ReactNode }>(node) ? text(node.props.children) : "");
 
 /**
- * Lesson Markdown with three interactive fences: ```sim (a simulator), ```flow (a diagram) and ```sql run (a
+ * Lesson Markdown with three interactive fences: ```sim (a simulation), ```flow (a diagram) and ```sql run (a
  * runnable query). `sql run` is rewritten to the language `sqlrun` first, because the info string after the first
  * word does not survive raw-HTML processing.
  */
@@ -66,6 +66,14 @@ export function LessonMarkdown({ children }: { children: string }) {
                 {inApp && <ArrowRight size={13} />}
               </a>
             );
+          },
+          // "7.3 Kafka: the event log (Core)": the level leaves the heading text and is drawn as a pill (h2[data-level] in styles.css)
+          h2({ children: kids }) {
+            const last = Array.isArray(kids) ? kids[kids.length - 1] : kids;
+            const level = typeof last === "string" ? /\s*\((Foundation|Core|Advanced)\)$/.exec(last) : null;
+            if (!level) return <h2>{kids}</h2>;
+            const rest = (last as string).slice(0, level.index);
+            return <h2 data-level={level[1]}>{Array.isArray(kids) ? [...kids.slice(0, -1), rest] : rest}</h2>;
           },
           table: ({ children: kids }) => <div className="table-wrap"><table>{kids}</table></div>,
         }}

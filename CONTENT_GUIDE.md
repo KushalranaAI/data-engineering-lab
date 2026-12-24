@@ -20,10 +20,13 @@ All five fields are required. `oneLine` is one sentence a learner can say out lo
 ## Sections, in this order
 
 1. An opening paragraph with no heading: where the order is now, and the question this chapter answers.
-2. `## In everyday life`: one comparison from ordinary life, 3 to 6 sentences.
-3. Three to seven `## N.M Title` sections that teach the ideas. End each heading with its level in brackets:
-   `(Foundation)`, `(Core)` or `(Advanced)`. Use tables for comparisons. Put at least one interactive block
-   (see below) in most sections.
+2. Three to seven `## N.M Title` sections that teach the ideas. End each heading with its level in brackets:
+   `(Foundation)`, `(Core)` or `(Advanced)`. Each section opens with at least two full paragraphs of explanation
+   before any table, diagram or code. Use tables for comparisons. Put at least one interactive block (see below)
+   in most sections.
+3. `## In production`: one real case in 80 to 160 words (a named system, a published number with its source, a
+   failure and its cause), ending with what the reader should do differently. No household comparison and no
+   ```scene block: the voice and the analogy rule are in `src/design/WRITING.md`.
 4. `## Wrong vs right`: a table with the columns `Wrong`, `Why it's wrong`, `Say this instead`.
 5. `## Revise in 60 seconds`: 5 to 9 bullets, facts only.
 6. `## Practice`: 4 to 8 questions, each as

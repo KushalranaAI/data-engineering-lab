@@ -1,6 +1,6 @@
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { memo } from "react";
-import { CAN_SEND_TO, KINDS, fmtAge, fmtNum, fmtUsd, nodeTitle, subtitleOf } from "../engine";
+import { CAN_SEND_TO, fmtAge, fmtNum, fmtUsd, nodeTitle, subtitleOf } from "../engine";
 import { useWorkspace } from "../state/workspace";
 import { KindIcon } from "../ui/icons";
 import { useSim, utilColor } from "./sim";
@@ -20,7 +20,7 @@ function NodeCardImpl({ id, selected }: NodeProps) {
   const worst = sim.issues.find((i) => i.nodeId === id && i.severity === "bad");
   const source = SOURCES.includes(n.kind);
   return (
-    <div className={`node${selected ? " selected" : ""}${util >= 1 || worst ? " overloaded" : util >= 0.85 ? " hot" : ""}${detailed ? " detailed" : ""}`} style={{ ["--kind" as string]: KINDS[n.kind].color }}>
+    <div className={`node${selected ? " selected" : ""}${util >= 1 || worst ? " overloaded" : util >= 0.85 ? " hot" : ""}${detailed ? " detailed" : ""}`}>
       {!source && <Handle type="target" position={Position.Left} />}
       <div className="node-head">
         <KindIcon kind={n.kind} size={15} />

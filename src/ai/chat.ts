@@ -6,7 +6,7 @@ export interface ChatMsg {
   content: string;
 }
 
-const SYSTEM = `You are the tutor built into "Data Engineering Lab", an interactive data pipeline simulator: a canvas where the learner wires sources, ingestion, an event log, batch and stream processing, a lake, a warehouse and dashboards, then runs a workload and incidents through it.
+const SYSTEM = `You are the tutor built into "Kuna Learn Data Engineering", an interactive data pipeline simulator: a canvas where the learner wires sources, ingestion, an event log, batch and stream processing, a lake, a warehouse and dashboards, then runs a workload and incidents through it.
 The learner is looking at one screen. Everything you can see about it is in the "Screen context" JSON below - their pipeline, workload, cloud, settings and simulated results.
 
 How to answer:

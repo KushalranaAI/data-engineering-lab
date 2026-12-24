@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Check, CircleCheck, Clock } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useChatSource } from "../chat/store";
 import { cuesFromMarkdown } from "../design/world.js";
@@ -8,6 +8,7 @@ import { loadProgress, updateProgress } from "../progress";
 import { SIMS } from "../sims";
 import { SimView } from "../sims/SimView";
 import { LessonMarkdown } from "../ui/LessonMarkdown";
+import { Toc } from "../ui/Toc";
 
 /** The path: one food order, followed chapter by chapter from the app database to a dashboard. */
 export function LearnPage() {
@@ -18,7 +19,7 @@ export function LearnPage() {
       <header className="tools-head">
         <h1>The path</h1>
         <p className="lead">
-          One continuous story: a single food order on QuickBite, followed from the row the app saves to the number on a dashboard. Each lesson answers one question and links into the sandbox, a simulator or real SQL.
+          One continuous story: a single food order on QuickBite, followed from the row the app saves to the number on a dashboard. Each lesson answers one question and links into the sandbox, a simulation or real SQL.
         </p>
         {next && (
           <Link className="btn primary" to={`/learn/${next.slug}`}>
@@ -48,9 +49,10 @@ export function LessonPage() {
   const { slug } = useParams();
   const lesson = lessonBySlug(slug);
   const [done, setDone] = useState<string[]>(() => loadProgress().lessonsDone ?? []);
-  // braces matter: newer Chrome returns a Promise from scrollTo, and an effect may only return a cleanup function
+  const scroller = useRef<HTMLElement>(null);
+  // the page scrolls, not the window. Braces matter: newer Chrome returns a Promise from scrollTo, and an effect may only return a cleanup function
   useEffect(() => {
-    window.scrollTo(0, 0);
+    scroller.current?.scrollTo(0, 0);
   }, [slug]);
   useChatSource("lesson", {
     label: lesson ? `Lesson ${lesson.chapter} · ${lesson.title}` : "Lesson",
@@ -76,41 +78,46 @@ export function LessonPage() {
     updateProgress((p) => (p.lessonsDone = list));
   };
   return (
-    <article className="page lesson">
-      <header className="lesson-head">
-        <Link to="/learn" className="lesson-back"><ArrowLeft size={14} /> The path</Link>
-        <p className="eyebrow">Chapter {lesson.chapter} · {lesson.minutes} min</p>
-        <h1>{lesson.title}</h1>
-        <p className="lead">{lesson.question}</p>
-        <p className="lesson-oneline"><span className="tag">In one line</span>{lesson.oneLine}</p>
-      </header>
-      <kr-guide className="kr-announce" name="pip" say="Read this one so you can explain it. At the end I'll ask you to tell it back to me, before you see the key points." />
-      <LessonMarkdown>{revise ? lesson.body.replace(revise[0], "") : lesson.body}</LessonMarkdown>
-      <kr-recall world="dataeng" lesson-id={lesson.slug} title={lesson.title} href={`#/learn/${lesson.slug}`} cues={JSON.stringify(recall.cues)} qa={JSON.stringify(recall.qa)} />
-      {revise && (
-        <details className="takeaways">
-          <summary>Revise in 60 seconds (open after you have tried)</summary>
-          <LessonMarkdown>{revise[1]}</LessonMarkdown>
-        </details>
-      )}
-      <footer className="lesson-foot">
-        <button className={`btn${isDone ? "" : " primary"}`} onClick={toggle}>
-          <CircleCheck size={16} /> {isDone ? "Marked as done" : "Mark as done"}
-        </button>
-        <span className="grow" />
-        {prev && <Link className="btn ghost" to={`/learn/${prev.slug}`}><ArrowLeft size={15} /> {prev.title}</Link>}
-        {next && <Link className="btn" to={`/learn/${next.slug}`}>{next.title} <ArrowRight size={15} /></Link>}
-      </footer>
+    <article className="page lesson" ref={scroller}>
+      <div className="lesson-layout">
+        <div className="lesson-col">
+          <header className="lesson-head">
+            <Link to="/learn" className="lesson-back"><ArrowLeft size={14} /> Lessons</Link>
+            <p className="eyebrow">Chapter {lesson.chapter} · {lesson.minutes} min read</p>
+            <h1>{lesson.title}</h1>
+            <p className="lead">{lesson.question}</p>
+            <p className="lesson-oneline"><span className="tag">In one line</span>{lesson.oneLine}</p>
+          </header>
+          <kr-guide className="kr-announce" />
+          <LessonMarkdown>{revise ? lesson.body.replace(revise[0], "") : lesson.body}</LessonMarkdown>
+          <kr-recall world="dataeng" lesson-id={lesson.slug} title={lesson.title} href={`#/learn/${lesson.slug}`} cues={JSON.stringify(recall.cues)} qa={JSON.stringify(recall.qa)} />
+          {revise && (
+            <details className="takeaways">
+              <summary>Revise in 60 seconds (open after you have tried)</summary>
+              <LessonMarkdown>{revise[1]}</LessonMarkdown>
+            </details>
+          )}
+          <footer className="lesson-foot">
+            <button className={`btn${isDone ? "" : " primary"}`} onClick={toggle}>
+              <CircleCheck size={16} /> {isDone ? "Marked as done" : "Mark as done"}
+            </button>
+            <span className="grow" />
+            {prev && <Link className="btn ghost" to={`/learn/${prev.slug}`}><ArrowLeft size={15} /> {prev.title}</Link>}
+            {next && <Link className="btn" to={`/learn/${next.slug}`}>{next.title} <ArrowRight size={15} /></Link>}
+          </footer>
+        </div>
+        <Toc scroller={scroller} of={lesson.slug} />
+      </div>
     </article>
   );
 }
 
-/** Every focused simulator on one page, in chapter order. */
+/** Every focused simulation on one page, in chapter order. */
 export function SimsPage() {
   return (
     <div className="page sims-page">
       <header className="tools-head">
-        <h1>Simulators</h1>
+        <h1>Simulations</h1>
         <p className="lead">{SIMS.length} small experiments, one idea each. Move a slider and the arithmetic re-runs. Each one also sits inside the lesson that explains it.</p>
       </header>
       {SIMS.map((s) => {

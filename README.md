@@ -1,9 +1,9 @@
-# Data Engineering Lab
+# Kuna Learn · Data Engineering
 
 Learn data engineering by building the pipeline. Wire an app database, CDC, Kafka, Flink, Spark, a data lake and a
 warehouse on a canvas, push millions of rows a day through them, and see what it costs and what breaks.
 
-Part of [Learn in Public](https://kushalranaai.github.io/) by Kushal Rana. Runs entirely in your browser: no account,
+Part of [Kuna Learn](https://kushalranaai.github.io/) by Kushal Rana. Runs entirely in your browser: no account,
 no cloud bill.
 
 ## What you can do

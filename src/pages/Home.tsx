@@ -1,7 +1,7 @@
-import { ArrowRight, Boxes, Coins, MousePointerClick, Siren, Sparkles, Spline } from "lucide-react";
+import { ArrowRight, Boxes, Coins, MousePointerClick, Siren, Spline } from "lucide-react";
 import { Link } from "react-router-dom";
-import { INCIDENTS, PALETTE, type NodeKind } from "../engine";
-import { TOOL_GROUPS } from "../tools";
+import { FAMILY, roadmapById } from "../design/roadmaps.js";
+import type { NodeKind } from "../engine";
 import { LESSONS } from "../lessons";
 import { loadProgress } from "../progress";
 import { SIMS } from "../sims";
@@ -65,13 +65,13 @@ const HOW = [
 export function Home() {
   const done = loadProgress().lessonsDone ?? [];
   const next = LESSONS.find((l) => !done.includes(l.slug));
-  // the world map: one stop per lesson, lit when the lesson is marked done
+  // the path overview: one entry per lesson, counted as finished when the lesson is marked done
   const places: Place[] = LESSONS.map((l) => ({ id: l.slug, title: l.title, href: `#/learn/${l.slug}`, done: done.includes(l.slug) ? 1 : 0, total: 1 }));
   return (
     <div className="page home">
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow">Open source · runs in your browser · no account</p>
+          <p className="eyebrow">{FAMILY.name} · {roadmapById("dataeng")!.name}</p>
           <h1>
             Learn data engineering by <em>building</em> the pipeline.
           </h1>
@@ -81,17 +81,12 @@ export function Home() {
               {done.length ? "Continue the path" : "Start the path"} <ArrowRight size={18} />
             </Link>
             <Link className="btn big" to="/sandbox?preset=naive">Open the sandbox</Link>
-            <Link className="btn big" to="/sql">Practise SQL</Link>
-            <Link className="btn big" to="/ai"><Sparkles size={16} /> Add an AI reviewer</Link>
           </div>
           <p className="hero-stats">
             <span><b>{LESSONS.length}</b> lessons</span>
             <span><b>{EXERCISES.length}</b> SQL exercises</span>
-            <span><b>{SIMS.length}</b> simulators</span>
-            <span><b>{PALETTE.length}</b> components</span>
+            <span><b>{SIMS.length}</b> simulations</span>
             <span><b>{SCENARIOS.length}</b> scenarios</span>
-            <span><b>{INCIDENTS.length - 1}</b> incidents</span>
-            <span><b>{TOOL_GROUPS.reduce((n, g) => n + g.tools.length, 0)}</b> tools explained</span>
           </p>
         </div>
         <HeroDiagram />

@@ -14,6 +14,7 @@ import { MousePointerClick } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react";
 import type { NodeKind } from "../engine";
 import { useWorkspace } from "../state/workspace";
+import { useTheme } from "../theme";
 import { FlowEdge } from "./FlowEdge";
 import { NodeCard } from "./NodeCard";
 
@@ -99,7 +100,7 @@ export function Board() {
         connectionRadius={36}
         minZoom={0.2}
         maxZoom={2}
-        colorMode="dark"
+        colorMode={useTheme()}
       >
         <Background variant={BackgroundVariant.Dots} gap={24} size={1.3} color="var(--grid)" />
         <Controls showInteractive={false} position="bottom-right" />

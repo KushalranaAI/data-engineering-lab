@@ -52,7 +52,6 @@ export interface KindSpec {
   kind: NodeKind;
   label: string;
   short: string;
-  color: string;
   /** what it is, in a sentence or two */
   blurb: string;
   bestFor: string[];
@@ -68,7 +67,7 @@ export interface KindSpec {
 
 export const KINDS = {
   oltp: {
-    kind: "oltp", label: "App database (Postgres)", short: "App DB", color: "#3b82f6",
+    kind: "oltp", label: "App database (Postgres)", short: "App DB",
     blurb: "The row-store database behind the app. It saves and fetches single orders in milliseconds while a customer waits (OLTP).",
     bestFor: ["Transactions: charge the card and create the order together, or not at all", "Reading and writing one row at a time by key", "Being the source of truth for business data"],
     avoidWhen: "You want totals over millions of rows. A row store reads every full row to reach one column, and the query competes with live customers.",
@@ -83,7 +82,7 @@ export const KINDS = {
     defaults: {},
   },
   events: {
-    kind: "events", label: "App events", short: "Events", color: "#94a3b8",
+    kind: "events", label: "App events", short: "Events",
     blurb: "Things the app reports as they happen: clicks, rider GPS pings, searches. They are already a stream, so there is nothing to extract.",
     bestFor: ["Behaviour data that never lives in the database", "Anything that must be seen within seconds"],
     avoidWhen: "The fact already lives in a database table. Capture the table's changes instead of asking the app to report the same thing twice.",
@@ -97,7 +96,7 @@ export const KINDS = {
     defaults: {},
   },
   cdc: {
-    kind: "cdc", label: "CDC (Debezium)", short: "CDC", color: "#f97316",
+    kind: "cdc", label: "CDC (Debezium)", short: "CDC",
     blurb: "Change data capture: reads the database's own write-ahead log and turns every insert, update and delete into an event, seconds after it happens.",
     bestFor: ["Large, busy tables", "When deletes must reach the analytics copy", "Freshness in seconds without querying the source"],
     avoidWhen: "The table is small or freshness of a day is fine. A scheduled extract is far simpler to run.",
@@ -111,7 +110,7 @@ export const KINDS = {
     defaults: {},
   },
   extract: {
-    kind: "extract", label: "Scheduled extract", short: "Extract", color: "#eab308",
+    kind: "extract", label: "Scheduled extract", short: "Extract",
     blurb: "A query that runs on a schedule and copies rows out of the app database: the whole table (full load) or only rows changed since last time (incremental).",
     bestFor: ["Small reference tables (full load)", "Medium tables with a reliable updated_at (incremental)", "Daily reporting where next-morning data is fine"],
     avoidWhen: "Rows get deleted in the source, or you need data within minutes. The query never sees a row that is gone.",
@@ -125,7 +124,7 @@ export const KINDS = {
     defaults: { mode: "incremental", every: "daily" },
   },
   kafka: {
-    kind: "kafka", label: "Event log (Kafka)", short: "Kafka", color: "#fb923c",
+    kind: "kafka", label: "Event log (Kafka)", short: "Kafka",
     blurb: "A durable, partitioned, append-only log. Producers write once; every consumer group reads the whole stream at its own pace and can replay it. Order holds only within a partition.",
     bestFor: ["Several consumers of the same events, each at its own speed", "A buffer between fast producers and slower processing", "Replaying history after fixing a bug"],
     avoidWhen: "Data arrives once a day, or there is a single consumer. You would run brokers around the clock for nothing.",
@@ -139,7 +138,7 @@ export const KINDS = {
     defaults: { partitions: 6, retentionDays: 7, schemaRegistry: false },
   },
   flink: {
-    kind: "flink", label: "Stream processor (Flink)", short: "Flink", color: "#e879f9",
+    kind: "flink", label: "Stream processor (Flink)", short: "Flink",
     blurb: "Processes each event as it arrives and keeps state between events (counts, last position, open windows). It runs all day, every day.",
     bestFor: ["Results needed within seconds: fraud holds, live tracking, alerts", "Per-key state and event-time windows", "Joining two live streams"],
     avoidWhen: "The result is read once a day. Streaming costs several times more than batch for the same output, and it cannot use spot machines.",
@@ -154,7 +153,7 @@ export const KINDS = {
     defaults: { parallelism: 2, idempotentSink: false },
   },
   spark: {
-    kind: "spark", label: "Batch job (Spark)", short: "Spark", color: "#14b8a6",
+    kind: "spark", label: "Batch job (Spark)", short: "Spark",
     blurb: "Processes a bounded chunk of data (yesterday, the last hour) across many machines, then shuts down. Deduplicates, joins and totals.",
     bestFor: ["Daily or hourly loads over large files", "Logic SQL cannot express (Python, parsing, ML features)", "Backfills over history"],
     avoidWhen: "Every step is plain SQL and the data is already in the warehouse: SQL in the warehouse (dbt) needs no cluster at all.",
@@ -169,7 +168,7 @@ export const KINDS = {
     defaults: { executors: 4, every: "daily", write: "append", spot: false },
   },
   lake: {
-    kind: "lake", label: "Data lake", short: "Lake", color: "#10b981",
+    kind: "lake", label: "Data lake", short: "Lake",
     blurb: "Cheap object storage that keeps everything raw, in any format. If a later step has a bug, you fix it and reprocess from here without touching the app database.",
     bestFor: ["The raw landing zone for every source", "Reprocessing and backfills", "Huge volumes where the warehouse would cost too much"],
     avoidWhen: "It is the only thing analysts get. Raw files have no transactions, no schema checks and slow SQL.",
@@ -183,7 +182,7 @@ export const KINDS = {
     defaults: { format: "json", partitioned: false, retentionDays: 365, tableFormat: false },
   },
   warehouse: {
-    kind: "warehouse", label: "Warehouse", short: "Warehouse", color: "#f43f5e",
+    kind: "warehouse", label: "Warehouse", short: "Warehouse",
     blurb: "A column store for analysis (OLAP). One question may scan millions of rows but only a few columns, and seconds are fine. Holds the clean, modeled tables.",
     bestFor: ["Dashboards and analyst SQL", "The star schema: fact and dimension tables", "Totals across history"],
     avoidWhen: "You need single-row lookups in milliseconds for an app, or you want to keep raw logs and images cheaply.",
@@ -198,7 +197,7 @@ export const KINDS = {
     defaults: { partitioned: false },
   },
   redis: {
-    kind: "redis", label: "Serving store (Redis)", short: "Redis", color: "#ef4444",
+    kind: "redis", label: "Serving store (Redis)", short: "Redis",
     blurb: "An in-memory key-value store. Holds the latest state per key (one order, one rider) so an app can read it in a millisecond.",
     bestFor: ["Live state an app reads by key", "Counters and leaderboards that update constantly"],
     avoidWhen: "You need history, joins or ad-hoc questions. It answers 'what is the value for this key now' and nothing else.",
@@ -211,7 +210,7 @@ export const KINDS = {
     defaults: {},
   },
   bi: {
-    kind: "bi", label: "Dashboard", short: "Dashboard", color: "#a78bfa",
+    kind: "bi", label: "Dashboard", short: "Dashboard",
     blurb: "Where people read the answer: a BI dashboard, an analyst's query, or a live screen in the app. Its freshness need decides everything upstream.",
     bestFor: ["Stating the requirement: how old may this data be?"],
     avoidWhen: "It reads the app database directly. Analytical queries slow down live customers.",
@@ -226,7 +225,7 @@ export const KINDS = {
 } as Record<NodeKind, KindSpec>;
 
 KINDS.quality = {
-  kind: "quality", label: "Quality gate", short: "Quality", color: "#22c55e",
+  kind: "quality", label: "Quality gate", short: "Quality",
   blurb: "Checks a batch before anyone sees it: are the keys unique, did the usual number of rows arrive, are the expected columns there? If a check fails, the run stops and the dashboard keeps the last good data.",
   bestFor: ["Turning silent failures (doubled rows, half a load, a renamed column) into loud ones", "Tables a business decision or a customer depends on", "Stopping bad data before it spreads to every table built on it"],
   avoidWhen: "The data is exploratory and nobody acts on it yet. Every check is something to maintain, and a strict gate on noisy data stops the pipeline for nothing.",
@@ -242,7 +241,7 @@ KINDS.quality = {
 };
 
 KINDS.airflow = {
-  kind: "airflow", label: "Orchestrator (Airflow)", short: "Airflow", color: "#38bdf8",
+  kind: "airflow", label: "Orchestrator (Airflow)", short: "Airflow",
   blurb: "The conductor. It starts the nightly run, makes each job wait for the one before it, retries a failed task, and alerts a person when retries run out. It is not a stage: no data flows through it.",
   bestFor: ["Jobs that must run in order: extract, then transform, then checks", "Automatic retries and an alert that names the failed task", "Backfills: re-running the same pipeline for past dates"],
   avoidWhen: "There is one job on a timer. A scheduled query or a cron entry is enough until a second job depends on the first.",

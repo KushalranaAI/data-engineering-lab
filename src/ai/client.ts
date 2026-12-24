@@ -22,7 +22,7 @@ export const AiGuideSchema = z.object({
 
 export type AiGuide = z.infer<typeof AiGuideSchema>;
 
-const SYSTEM = `You are a friendly, precise data engineering tutor inside "Data Engineering Lab", an interactive pipeline simulator.
+const SYSTEM = `You are a friendly, precise data engineering tutor inside "Kuna Learn Data Engineering", an interactive pipeline simulator.
 A learner builds a data pipeline on a canvas (sources, ingestion, an event log, processing, a lake, a warehouse, dashboards), runs it against a workload, and asks you to review the result.
 
 Rules:

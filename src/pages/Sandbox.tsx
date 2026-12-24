@@ -55,7 +55,7 @@ function TryList({ title, steps }: { title: string; steps: string[] }) {
                 {on ? <Check size={12} strokeWidth={3} /> : i + 1}
               </button>
               <span className="grow">{t}</span>
-              <button className="icon-btn sm try-ask" onClick={() => ask(t)} title="Not sure how? Ask the tutor about this step" aria-label="Ask about this step">
+              <button className="icon-btn sm try-ask" onClick={() => ask(t)} title="Not sure how? Ask AI about this step" aria-label="Ask about this step">
                 <CircleHelp size={14} />
               </button>
             </li>

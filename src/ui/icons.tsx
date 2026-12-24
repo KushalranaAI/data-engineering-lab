@@ -1,5 +1,5 @@
 import { CalendarClock, Database, DatabaseZap, ShieldCheck, FileClock, LayoutDashboard, Radio, ScrollText, Smartphone, Sparkles, Warehouse, Waves, Zap, type LucideIcon } from "lucide-react";
-import { KINDS, type NodeKind } from "../engine";
+import type { NodeKind } from "../engine";
 
 /** One consistent icon per component kind. */
 export const KIND_ICON: Record<NodeKind, LucideIcon> = {
@@ -18,11 +18,11 @@ export const KIND_ICON: Record<NodeKind, LucideIcon> = {
   airflow: CalendarClock,
 };
 
-/** A small rounded tile in the component's colour - the visual identity of a kind everywhere in the app. */
+/** A small rounded tile with the component's glyph: how a kind looks everywhere in the app. */
 export function KindIcon({ kind, size = 16, className = "" }: { kind: NodeKind; size?: number; className?: string }) {
   const Icon = KIND_ICON[kind];
   return (
-    <span className={`kind-icon ${className}`} style={{ ["--kind" as string]: KINDS[kind].color }}>
+    <span className={`kind-icon ${className}`}>
       <Icon size={size} strokeWidth={2} />
     </span>
   );
